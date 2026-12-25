@@ -76,10 +76,10 @@ a = \frac{2\pi AR}{2 + \sqrt{AR^2 + 4}} = \frac{2\pi \times 1.95}{2 + \sqrt{1.95
 and the lift at an angle $\alpha$ is
 
 ```math
-C_N = a \sin\alpha\cos\alpha + k\sin^2\alpha
+C_N = a \cdot \sin\alpha \cdot \cos\alpha + k \cdot \sin^2\alpha
 ```
 
-The $k$ part is extra lift from air curling over the edges of short wings (0.70 here, 2.2 for the dart). At 5° this gives 0.23. Around 18.5° the wing stalls, and the lift fades into that of a flat plate, $1.3\sin\alpha$.
+The $k$ part is extra lift from air curling over the edges of short wings (0.70 here, 2.2 for the dart). At 5° this gives 0.23. Around 18.5° the wing stalls, and the lift fades into that of a flat plate, $1.3 \cdot \sin\alpha$.
 
 How much does it need? The air pushes with $\frac{1}{2}\rho V^2 S = 0.5 \times 1.2 \times 8.5^2 \times 0.01224 = 0.530$ N, so holding up the plane takes
 
@@ -132,7 +132,7 @@ The 10,000 flights happened in still air, with stiff paper and folds that stay p
 | What goes wrong | How it's worked out | Range |
 |---|---|---|
 | **Wind** | The wings feel $v - w$ instead of $v$. Gusts fade in and out | Indoors 0 to 0.4 m/s, [measured in 20 rooms](https://aivc.org/sites/default/files/airbase_2877.pdf). Outdoors 1.1 to 2.3 m/s, a light breeze |
-| **Bent nose** | The front 10 mm turns by $\theta$ and pushes with $\frac{1}{2}\rho V^2 A \times 1.5\sin\theta$ | Typically 10° for the dart. 5.5° for the winner, whose nose has 7.3 layers instead of 4 |
+| **Bent nose** | The front 10 mm turns by $\theta$ and pushes with $\frac{1}{2}\rho V^2 A \cdot 1.5 \cdot \sin\theta$ | Typically 10° for the dart. 5.5° for the winner, whose nose has 7.3 layers instead of 4 |
 | **Paper that flexes** | Lift bends each wing up until the paper pushes back as hard | Paper stiffness from half to double my estimate |
 | **Folds that spring open** | The body opens, the tips lean out, the back edge loses some of its bend, and you set the V by eye | 5 to 20° a side, 0 to 25°, 0 to 50%, and 6° either way |
 | **Unknown drag** | Friction is multiplied by a random number | 0.9 to 1.9 |
