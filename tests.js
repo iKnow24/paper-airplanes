@@ -1,4 +1,5 @@
 import { fold, build, fly, decode, rng, luck, DART, GENES, trial, SPEED } from './sim.js';
+import { throws, copy, measure } from './real.js';
 const say = globalThis.process ? console.log : print; // Node has console.log, the jsc that comes with macOS has print
 let ok = 0,
   bad = 0;
@@ -78,5 +79,36 @@ check('a throw at the floor lands short', fly(p, { ...calm, aim: -50 }).dist < 2
     s += x;
   }
   check('averages are steady', Math.abs(trial(DART, 1, 300).mean - s / 40) < 0.3);
+}
+// ---------- real life (real.js) ----------
+const ALL = { drag: 1, nose: 1, flex: 1, spring: 1 };
+{
+  const same = throws(DART, {}, { seed: 3, n: 20 }).every((x, i) => x === fly(p, luck(rng(3 * 7919 + i))).dist);
+  check('with every effect off, nothing changes', same);
+  check('air that stands still changes nothing', fly(p, calm, { wind: () => [0, 0, 0] }).dist === c.dist);
+  const tail = fly(p, calm, { wind: () => [1.5, 0, 0] }).dist,
+    head = fly(p, calm, { wind: () => [-1.5, 0, 0] }).dist;
+  check('a tailwind helps and a headwind hurts', tail > c.dist && head < c.dist, [tail, c.dist, head]);
+  const stiff = { ...p, flex: 1e-9, wingArm: 1e-5 };
+  check('very stiff paper flies like the original', Math.abs(fly(stiff, calm).dist - c.dist) < 1e-3);
+  const bentNose = (s) => fly({ ...p, nose: { x: 0.15, up: 0, out: s * 1e-5, drag: 0 } }, calm);
+  check('noses bent left and right mirror', Math.abs(bentNose(1).side + bentNose(-1).side) < 1e-6);
+  let most = 0,
+    apart = 0;
+  for (let i = 0; i < 60; i++) {
+    const z = copy(p, measure(p), rng(i), ALL),
+      k = luck(rng(900 + i)),
+      f = fly(z, k, { every: 10 }),
+      g = fly(z, k, { dt: 0.0005 });
+    apart += Math.abs(f.dist - g.dist) / 60;
+    for (let j = 7; j < f.path.length; j += 7) {
+      const v = Math.hypot(...[0, 1, 2].map((n) => f.path[j + n] - f.path[j + n - 7])) / 0.01;
+      most = Math.max(most, (v * v) / 2 + 9.81 * f.path[j + 1]);
+    }
+    gain = Math.max(gain, most / (k.speed ** 2 / 2 + 9.81 * 1.75));
+    most = 0;
+  }
+  check('no beat-up plane gains energy', gain < 1.005, gain);
+  check('smaller time steps agree for beat-up planes', apart < 0.2, apart);
 }
 say(ok + ' passed, ' + bad + ' failed');

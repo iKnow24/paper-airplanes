@@ -4,10 +4,10 @@
 const HALF = 107.95,
   LEN = 279.4,
   GSM = 0.075; // half the width of letter paper, its length, 20 lb paper in kg/m2
-const RHO = 1.2,
+export const RHO = 1.2, // air: kg/m3, then how thick it is (m2/s)
   NU = 1.5e-5,
-  G = 9.81,
-  RAD = Math.PI / 180;
+  G = 9.81;
+const RAD = Math.PI / 180;
 
 export function rng(seed) {
   let a = seed >>> 0;
@@ -319,6 +319,9 @@ export function build(d) {
         th = Math.acos(1 - 2 * (1 - flap)),
         le = at(s.le);
       list.push({
+        part: s.part,
+        v: s.v / 1000,
+        wet: 1, // how much more surface the air rubs on (real.js opens the body up)
         lift: s.part === 'body' ? 0.25 : lift,
         x: le[0],
         y: le[1],
@@ -365,6 +368,11 @@ export function build(d) {
     addY,
     stall: (14 + 14 * Math.min(1, Math.max(0, (2.6 - AR) / 2))) * RAD,
     kv: 2.2 * Math.min(1, Math.max(0, (2.4 - AR) / 1.4)),
+    drag: 1, // real.js changes these four
+    suction: 0.25,
+    flex: 0,
+    nose: null,
+    root: [-cy, 0.0006], // where the wing meets the body
     touch: far.map((p) => [p[0] / 1000 - cx, p[1] / 1000 - cy, p[2] / 1000]),
   };
 }
@@ -382,7 +390,8 @@ export function luck(r) {
     sag: 0.5 * r.gauss(),
   };
 }
-export function fly(p, k, { dt = 0.001, every = 0, max = 14 } = {}) {
+// wind(t) gives the moving air in world directions, in m/s. Only real.js uses it.
+export function fly(p, k, { dt = 0.001, every = 0, max = 14, wind = null } = {}) {
   const el = (p.d.aim + k.aim) * RAD,
     az = k.yaw * RAD,
     ro = k.roll * RAD;
@@ -400,10 +409,17 @@ export function fly(p, k, { dt = 0.001, every = 0, max = 14 } = {}) {
     n = p.strips.length,
     m = p.m,
     my = m + p.addY;
-  let step = 0;
+  let step = 0,
+    bendR = 0,
+    bendL = 0,
+    strips = p.strips;
   for (; t < max; t += dt, step++) {
     if (every && step % every === 0) path.push(X, Y, Z, q[0], q[1], q[2], q[3]);
-    const v = back(q, V[0], V[1], V[2]);
+    const air = wind ? wind(t) : null,
+      v = air ? back(q, V[0] - air[0], V[1] - air[1], V[2] - air[2]) : back(q, V[0], V[1], V[2]);
+    let liftR = 0,
+      liftL = 0;
+    if (p.flex && step % 5 === 0) strips = p.strips.map((s) => bent(p, s, s.side > 0 ? bendR : bendL));
     let Fx = 0,
       Fy = 0,
       Fz = 0,
@@ -411,7 +427,7 @@ export function fly(p, k, { dt = 0.001, every = 0, max = 14 } = {}) {
       Ty = 0,
       Tz = 0;
     for (let i = 0; i < n; i++) {
-      const s = p.strips[i],
+      const s = strips[i],
         rx = s.x - 0.75 * s.c,
         ax = v[0] + wy * s.z - wz * s.y,
         ay = v[1] + wz * rx - wx * s.z,
@@ -430,14 +446,20 @@ export function fly(p, k, { dt = 0.001, every = 0, max = 14 } = {}) {
         re = Math.max(2000, (sp * s.c) / NU),
         cf = 2 * (1.328 / Math.sqrt(re)) * 1.25 + 0.006;
       const ct =
-        0.25 * on * Math.max(0, s.slope - (s.slope * s.slope) / (Math.PI * Math.max(0.4, p.AR))) * sa * sa -
-        (cf * ax) / sp;
+        p.suction *
+          on *
+          Math.max(0, s.slope - (s.slope * s.slope) / (Math.PI * Math.max(0.4, p.AR))) *
+          sa *
+          sa -
+        (cf * s.wet * p.drag * ax) / sp;
       const cp = on * s.lift + (1 - on) * (0.5 - (0.75 * ca) / (4 + Math.PI * Math.abs(sa))),
         N = cn * qA,
         T = ct * qA,
         x = s.x - cp * s.c,
         fy = N * s.ny,
         fz = N * s.nz;
+      if (s.side > 0) liftR += N * s.v;
+      else if (s.side < 0) liftL += N * s.v;
       Fx += T;
       Fy += fy;
       Fz += fz;
@@ -445,8 +467,26 @@ export function fly(p, k, { dt = 0.001, every = 0, max = 14 } = {}) {
       Ty += s.z * T - x * fz;
       Tz += x * fy - s.y * T + s.dM * qA * s.c * on;
     }
+    if (p.nose) {
+      const n = p.nose,
+        qn = 0.5 * RHO * v[0] * v[0],
+        up = qn * n.up,
+        out = qn * n.out;
+      Fx -= qn * n.drag;
+      Fy += up;
+      Fz += out;
+      Ty -= n.x * out;
+      Tz += n.x * up;
+    }
+    if (p.flex) {
+      // each wing bends up until the folds and the paper push back as hard as the air does. The wing's own weight helps hold it down
+      const hold = (p.wingArm * Fy) / m,
+        ease = dt / 0.01;
+      bendR += (Math.max(-0.6, Math.min(0.6, p.flex * (liftR - hold))) - bendR) * ease;
+      bendL += (Math.max(-0.6, Math.min(0.6, p.flex * (liftL - hold))) - bendL) * ease;
+    }
     const sp = Math.hypot(v[0], v[1], v[2]),
-      body = 0.5 * RHO * 8e-5 * sp;
+      body = 0.5 * RHO * 8e-5 * p.drag * sp;
     Fx -= body * v[0];
     Fy -= body * v[1];
     Fz -= body * v[2];
@@ -489,6 +529,21 @@ export function fly(p, k, { dt = 0.001, every = 0, max = 14 } = {}) {
     if (!(sp < 60)) return null;
   }
   return { dist: X, side: Z, time: t, high, path, end: { X, Y, Z, q, V } };
+}
+// swing a wing strip up by an angle around the fold where the wing meets the body
+export function bent(p, s, a) {
+  if (!s.side || !a) return s;
+  const c = Math.cos(a),
+    n = Math.sin(a) * s.side,
+    y = s.y - p.root[0],
+    z = s.z - s.side * p.root[1];
+  return {
+    ...s,
+    y: p.root[0] + y * c + z * n,
+    z: s.side * p.root[1] + z * c - y * n,
+    ny: s.ny * c + s.nz * n,
+    nz: s.nz * c - s.ny * n,
+  };
 }
 const axis = (x, y, z, a) => {
   const s = Math.sin(a / 2);
