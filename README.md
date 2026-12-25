@@ -1,6 +1,6 @@
 # 10,000 paper airplanes
 
-I made AI crash 10,000 paper airplanes so I could win one throw.
+I made Opus 5.6 crash 10,000 paper airplanes so I could win one throw.
 
 ![White paper planes crash all over a hangar floor, then the yellow winner flies over them](docs/film.gif)
 
@@ -37,7 +37,7 @@ The run uses a fixed seed (the date, 2026-12-25), so you get the same 10,000 pla
 - **Throwing:** every throw is a little different in speed, aim and tilt, and the wings are slightly crooked, because people aren't robots.
 - **Picking a winner:** one lucky throw doesn't count. The 60 longest flights each got 300 more throws, and the best average won.
 
-Is it AI? Claude wrote the simulator. The search that finds the winner is an evolutionary algorithm, not a neural network.
+Claude Opus 5.6 wrote the simulator. The search that finds the winner is an evolutionary algorithm, not a neural network.
 
 ## What it leaves out
 
