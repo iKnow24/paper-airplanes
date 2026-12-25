@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Print and fold</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=block"
+    />
+    <style>
+      @page {
+        size: 215.9mm 279.4mm;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          11pt/1.4 'Schibsted Grotesk',
+          Helvetica,
+          Arial;
+        color: #15172b;
+      }
+      .page {
+        width: 215.9mm;
+        height: 279.2mm;
+        position: relative;
+        overflow: hidden;
+        break-after: page;
+      }
+      .page:last-child {
+        break-after: auto;
+      }
+      .full {
+        width: 215.9mm;
+        height: 279.4mm;
+        display: block;
+      }
+      .l line {
+        stroke: #15172b;
+        stroke-width: 0.4;
+      }
+      .t circle {
+        fill: #fff;
+        stroke: #15172b;
+        stroke-width: 0.35;
+      }
+      .t text {
+        font-size: 4.6px;
+        font-weight: 700;
+        text-anchor: middle;
+      }
+      .cap text {
+        font-size: 3.1px;
+        fill: #5b6078;
+      }
+      .cap text:first-child {
+        font-weight: 700;
+        fill: #15172b;
+        font-size: 4px;
+      }
+      .cap path {
+        fill: none;
+        stroke: #5b6078;
+        stroke-width: 0.3;
+      }
+      .steps {
+        padding: 15mm 16mm;
+      }
+      h1 {
+        font-size: 28pt;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        margin: 0 0 3mm;
+      }
+      .lead {
+        margin: 0 0 6mm;
+        font-size: 12pt;
+        max-width: 150mm;
+      }
+      ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5mm 6mm;
+      }
+      li svg {
+        height: 44mm;
+        width: 100%;
+        display: block;
+      }
+      h3 {
+        font-size: 11pt;
+        margin: 2mm 0 0.5mm;
+        line-height: 1.2;
+      }
+      li p,
+      .last p {
+        margin: 0;
+        font-size: 9.5pt;
+        line-height: 1.35;
+        color: #444962;
+      }
+      polygon {
+        stroke: #15172b;
+        stroke-width: 1.1;
+        stroke-linejoin: round;
+      }
+      .in {
+        fill: #fff;
+      }
+      .out {
+        fill: #ffd24d;
+      }
+      .edge {
+        fill: none;
+        stroke: #15172b;
+        stroke-width: 1.8;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .last {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10mm;
+        margin-top: 7mm;
+        padding-top: 5mm;
+        border-top: 0.4mm solid #15172b;
+      }
+      .front {
+        width: 100%;
+        height: 36mm;
+      }
+      .last h3:first-child {
+        margin-top: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      import('./sheet.js').catch((e) => (window.ERR = String(e.stack || e)));
+    </script>
+  </body>
+</html>
