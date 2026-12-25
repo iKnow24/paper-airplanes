@@ -135,7 +135,7 @@ window.render = (t, n = N) => {
     extra,
   });
   $('hook').textContent =
-    t < 2.7 ? 'i made AI crash 10,000 paper airplanes' : t >= WORDS ? 'now i fold it for real' : '';
+    t < 2.7 ? 'i made Opus 5.6 crash 10,000 paper airplanes' : t >= WORDS ? 'now i fold it for real' : '';
   if (!solo) {
     $('n').innerHTML = crashed
       .toLocaleString('en-US')
